@@ -5,7 +5,9 @@ import (
 	"fmt"
 	"os"
 	"strings"
+	"time"
 
+	"codeberg.org/eduVPN/eduvpn-common/client"
 	i18nerr "codeberg.org/eduVPN/eduvpn-common/i18n/err"
 	"codeberg.org/eduVPN/eduvpn-common/types/protocol"
 	srvtypes "codeberg.org/eduVPN/eduvpn-common/types/server"
@@ -57,6 +59,23 @@ func (c *Client) Connect(server string, custom bool) error {
 	return nil
 }
 
+func (c *Client) Renew() error {
+	if err := c.eduClient.SetState(client.StateConnected); err != nil {
+		return err
+	}
+	if err := c.eduClient.SetState(client.StateDisconnecting); err != nil {
+		return err
+	}
+	if err := c.eduClient.SetState(client.StateDisconnected); err != nil {
+		return err
+	}
+	if err := c.eduClient.RenewSession(c.cookie); err != nil {
+		return err
+	}
+	c.eduClient.Deregister()
+	return nil
+}
+
 func (c *Client) Disconnect() error {
 	wgConfigPath := wireguard.WgConfigPath(c.stateDir)
 	if _, err := os.Stat(wgConfigPath); err != nil {
@@ -92,6 +111,20 @@ func (c *Client) Status() error {
 	if out == "" {
 		fmt.Println("disconnected")
 		return nil
+	}
+	times, err := c.eduClient.ExpiryTimes()
+	if err != nil {
+		return err
+	}
+
+	expiry := time.Unix(times.EndTime, 0)
+	remaining := time.Until(expiry)
+
+	fmt.Printf("\033[31;1mSession Ends At: %s\033[0m\n\n", expiry.Format("2006-01-02 15:04:05"))
+	if expiry.Before(time.Now()) {
+		fmt.Printf("\033[31;1mYour Session is expired, please renew!\n\n")
+	} else {
+		fmt.Printf("\033[33;1mTime Remaining: %s\033[0m\n\n", remaining.Round(time.Second))
 	}
 	fmt.Print(out)
 	return nil
