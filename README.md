@@ -17,14 +17,15 @@ make install
 ```
 
 This builds the `eduvpn-cli` binary and installs it to `/usr/local/bin`. Override
-the destination with `PREFIX`:
+the destination with `PREFIX`. The directory is created if needed:
 
 ```sh
-make install PREFIX=$HOME/.local/bin
+make install PREFIX="$HOME/.local/bin"
 ```
 
 To just build the binary locally, run `make build`. Run `make uninstall` to
-remove an installed binary, or `make clean` to remove the local build output.
+remove an installed binary (use the same `PREFIX` if you overrode it), or
+`make clean` to remove the local build output.
 
 ## Usage
 
