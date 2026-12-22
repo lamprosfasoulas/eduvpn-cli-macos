@@ -7,10 +7,11 @@ build:
 	go build -o $(BINARY) .
 
 install: build
-	install -m 0755 $(BINARY) $(PREFIX)/$(BINARY)
+	mkdir -p "$(PREFIX)"
+	install -m 0755 $(BINARY) "$(PREFIX)/$(BINARY)"
 
 uninstall:
-	rm -f $(PREFIX)/$(BINARY)
+	rm -f "$(PREFIX)/$(BINARY)"
 
 clean:
 	rm -f $(BINARY)
